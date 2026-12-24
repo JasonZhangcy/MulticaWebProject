@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>优选商城 · 精选好物</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛒</text></svg>" />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <div id="app-header"></div>
+
+    <main class="container">
+      <section class="hero">
+        <h1>精选好物，一站购齐</h1>
+        <p>数码、服饰、家居、食品、图书 —— 品质生活从这里开始。</p>
+      </section>
+
+      <section class="toolbar">
+        <div id="category-filters" class="chips"></div>
+      </section>
+
+      <section id="product-grid" class="product-grid"></section>
+      <p id="empty-hint" class="empty-hint" hidden>没有找到相关商品，换个关键词试试～</p>
+    </main>
+
+    <footer class="site-footer">© 2026 优选商城 · HTML + Node.js 电商示例</footer>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/common.js"></script>
+    <script src="/js/index.js"></script>
+  </body>
+</html>

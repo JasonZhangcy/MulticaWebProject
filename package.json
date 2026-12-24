@@ -1,0 +1,22 @@
+{
+  "name": "multica-web-project",
+  "version": "1.0.0",
+  "description": "A full-stack e-commerce platform: HTML/CSS/JS frontend + zero-dependency Node.js backend.",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node test/api.test.js"
+  },
+  "keywords": [
+    "ecommerce",
+    "nodejs",
+    "html",
+    "vanilla-js"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}
