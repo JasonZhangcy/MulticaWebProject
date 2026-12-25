@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Runtime database (generated at startup from seed data)
+data/db.json
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+
+# Agent / workspace runtime metadata (not part of the application)
+.multica/
+.codeartsdoer/
+.security/
+AGENTS.md
