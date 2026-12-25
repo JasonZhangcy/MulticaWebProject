@@ -20,11 +20,22 @@ function getAuthToken(req) {
   return match ? match[1].trim() : null;
 }
 
+// Sessions expire 7 days after they are issued.
+const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7;
+
 function getCurrentUser(req, data) {
   const token = getAuthToken(req);
   if (!token) return null;
   const session = data.sessions[token];
   if (!session) return null;
+
+  const issuedAt = Date.parse(session.createdAt);
+  if (!Number.isFinite(issuedAt) || Date.now() - issuedAt > SESSION_TTL_MS) {
+    // Expired (or malformed) session — drop it and treat as unauthenticated.
+    delete data.sessions[token];
+    db.save();
+    return null;
+  }
   return data.users.find((u) => u.id === session.userId) || null;
 }
 

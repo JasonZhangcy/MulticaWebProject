@@ -191,6 +191,33 @@ test('静态页面与前端资源可访问', async () => {
   assert.ok(evil.status === 403 || evil.status === 404, '不应泄露 public 之外的文件');
 });
 
+test('HEAD 请求返回 200 且无响应体', async () => {
+  const head = await request('/', { method: 'HEAD' });
+  assert.equal(head.status, 200);
+  assert.ok(!head.body || head.body.length === 0, 'HEAD 不应返回响应体');
+});
+
+test('非 GET/HEAD 的静态资源请求返回 405', async () => {
+  const post = await request('/index.html', { method: 'POST' });
+  assert.equal(post.status, 405);
+});
+
+test('会话过期后访问受保护接口返回 401', async () => {
+  const reg = await request('/api/auth/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: '过期测试', email: `exp${Date.now()}@t.com`, password: 'secret1' })
+  });
+  const token = reg.body.token;
+  // 将会话签发时间改为 8 天前（超过 7 天 TTL）
+  const data = db.load();
+  data.sessions[token].createdAt = new Date(Date.now() - 1000 * 60 * 60 * 24 * 8).toISOString();
+  db.save();
+
+  const me = await request('/api/auth/me', { headers: { Authorization: `Bearer ${token}` } });
+  assert.equal(me.status, 401);
+});
+
 // --------------------------------------------------------------------------
 // Minimal runner
 // --------------------------------------------------------------------------

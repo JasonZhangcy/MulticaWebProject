@@ -266,6 +266,7 @@ main.container { flex: 1; padding-top: 28px; padding-bottom: 48px; }
 .qty-control button:hover { background: var(--primary-light); color: var(--primary); }
 .qty-control input { width: 54px; text-align: center; border: none; border-left: 1.5px solid var(--border); border-right: 1.5px solid var(--border); height: 38px; font-size: 15px; font-weight: 700; outline: none; }
 .stock-hint { font-size: 13px; color: var(--text-muted); }
+.out-of-stock { color: var(--danger); font-weight: 600; }
 
 /* ---------------- Cart ---------------- */
 .cart-layout { display: grid; grid-template-columns: 1fr 320px; gap: 24px; align-items: start; }

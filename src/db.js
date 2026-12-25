@@ -41,10 +41,20 @@ function load() {
   return cache;
 }
 
-/** Persist the in-memory database to disk. */
+/**
+ * Persist the in-memory database to disk atomically.
+ *
+ * The payload is written to a temporary file first and then renamed over the
+ * real database, so a crash mid-write can never leave a truncated or corrupted
+ * db.json. Writes are synchronous, which serialises them within this single
+ * process; running multiple server processes against the same file is still
+ * unsupported (use a real database for that).
+ */
 function save() {
   if (!cache) return;
-  fs.writeFileSync(DB_PATH, JSON.stringify(cache, null, 2));
+  const tmpPath = `${DB_PATH}.tmp`;
+  fs.writeFileSync(tmpPath, JSON.stringify(cache, null, 2));
+  fs.renameSync(tmpPath, DB_PATH);
 }
 
 /** Reset everything back to the seed catalog (used by tests). */

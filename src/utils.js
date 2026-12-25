@@ -64,6 +64,13 @@ function readJsonBody(req, limit = 1_000_000) {
 
 /** Serve a file from `publicDir`, guarding against path traversal. */
 function serveStatic(req, res, publicDir) {
+  const method = req.method;
+  if (method !== 'GET' && method !== 'HEAD') {
+    res.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8', Allow: 'GET, HEAD' });
+    res.end('Method Not Allowed');
+    return;
+  }
+
   let urlPath;
   try {
     urlPath = decodeURIComponent(req.url.split('?')[0]);
@@ -92,7 +99,17 @@ function serveStatic(req, res, publicDir) {
     }
     const ext = path.extname(filePath).toLowerCase();
     const type = MIME_TYPES[ext] || 'application/octet-stream';
-    res.writeHead(200, { 'Content-Type': type, 'Content-Length': stat.size });
+    // HTML must revalidate; other static assets can be cached briefly.
+    const cacheControl = ext === '.html' ? 'no-cache' : 'public, max-age=3600';
+    res.writeHead(200, {
+      'Content-Type': type,
+      'Content-Length': stat.size,
+      'Cache-Control': cacheControl
+    });
+    if (method === 'HEAD') {
+      res.end();
+      return;
+    }
     fs.createReadStream(filePath).pipe(res);
   });
 }

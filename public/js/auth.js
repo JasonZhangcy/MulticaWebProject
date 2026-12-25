@@ -57,7 +57,10 @@
       API.setUser(res.user);
       toast(mode === 'register' ? '注册成功' : '登录成功', 'success');
       setTimeout(() => {
-        location.href = next && next.startsWith('/') ? next : '/index.html';
+        // Only allow same-origin absolute paths. Reject protocol-relative URLs
+        // such as //evil.com, which would otherwise pass a bare startsWith('/').
+        const safeNext = next && next.startsWith('/') && !next.startsWith('//') ? next : '/index.html';
+        location.href = safeNext;
       }, 500);
     } catch (err) {
       errorEl.textContent = err.message;

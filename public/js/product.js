@@ -20,7 +20,8 @@
     return;
   }
 
-  let qty = 1;
+  const inStock = product.stock > 0;
+  let qty = inStock ? 1 : 0;
   const maxQty = Math.max(1, product.stock);
 
   host.innerHTML = `
@@ -34,20 +35,25 @@
       </div>
       <div class="detail-price">${money(product.price)}</div>
       <p class="detail-desc">${escapeHtml(product.description)}</p>
-      <p class="stock-hint">库存：<span id="stock">${product.stock}</span> 件</p>
+      <p class="stock-hint">${
+        inStock ? `库存：<span id="stock">${product.stock}</span> 件` : '<span class="out-of-stock">暂时缺货</span>'
+      }</p>
       <div class="qty-row">
         <div class="qty-control">
-          <button id="qty-minus" type="button">−</button>
-          <input id="qty-input" value="1" readonly />
-          <button id="qty-plus" type="button">＋</button>
+          <button id="qty-minus" type="button"${inStock ? '' : ' disabled'}>−</button>
+          <input id="qty-input" value="${qty}" readonly />
+          <button id="qty-plus" type="button"${inStock ? '' : ' disabled'}>＋</button>
         </div>
-        <button class="btn btn-primary" id="add-btn" type="button">加入购物车</button>
+        <button class="btn btn-primary" id="add-btn" type="button"${inStock ? '' : ' disabled'}>${
+          inStock ? '加入购物车' : '暂时缺货'
+        }</button>
       </div>
     </div>
   `;
 
   const qtyInput = document.getElementById('qty-input');
   const setQty = (v) => {
+    if (!inStock) return;
     qty = Math.min(maxQty, Math.max(1, v));
     qtyInput.value = String(qty);
   };
@@ -55,6 +61,7 @@
   document.getElementById('qty-plus').addEventListener('click', () => setQty(qty + 1));
 
   document.getElementById('add-btn').addEventListener('click', async (e) => {
+    if (!inStock) return;
     if (!API.token()) {
       toast('请先登录', 'error');
       setTimeout(() => {
